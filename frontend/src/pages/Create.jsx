@@ -115,6 +115,7 @@ export default function Create() {
 
   const [step, setStep] = useState(0);
   const [themes, setThemes] = useState([]);
+  const [themesLoading, setThemesLoading] = useState(true);
   const [music, setMusic] = useState([]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -142,17 +143,44 @@ export default function Create() {
   });
 
   useEffect(() => {
-    Promise.all([listThemes(), listMusic()])
-      .then(([t, m]) => {
-        setThemes(t.themes);
-        setMusic(m.music);
+    const reportLoadError = (message) => {
+      setError((current) => [current, message].filter(Boolean).join(" "));
+    };
+
+    listThemes()
+      .then((result) => {
+        if (!Array.isArray(result.themes)) {
+          reportLoadError("Could not load aesthetic vibes. Please try again.");
+          return;
+        }
+        const availableThemes = result.themes;
+        setThemes(availableThemes);
         setForm((prev) => ({
           ...prev,
-          themeId: prev.themeId || t.themes[0]?.id,
-          musicId: prev.musicId || m.music[0]?.id,
+          themeId: availableThemes.some((theme) => theme.id === prev.themeId)
+            ? prev.themeId
+            : availableThemes[0]?.id ?? null,
         }));
       })
-      .catch(() => setError("Could not load themes. Is the API running?"));
+      .catch(() => reportLoadError("Could not load aesthetic vibes. Please try again."))
+      .finally(() => setThemesLoading(false));
+
+    listMusic()
+      .then((result) => {
+        if (!Array.isArray(result.music)) {
+          reportLoadError("Could not load the music library.");
+          return;
+        }
+        const availableMusic = result.music;
+        setMusic(availableMusic);
+        setForm((prev) => ({
+          ...prev,
+          musicId: availableMusic.some((track) => track.id === prev.musicId)
+            ? prev.musicId
+            : availableMusic[0]?.id ?? null,
+        }));
+      })
+      .catch(() => reportLoadError("Could not load the music library."));
 
     const interval = setInterval(() => {
       setQuoteIndex((prev) => (prev + 1) % ROMANTIC_QUOTES.length);
@@ -172,9 +200,9 @@ export default function Create() {
   const canNext = useMemo(() => {
     if (step === 0) return form.creatorName.trim() && form.partnerName.trim();
     if (step === 1) return Boolean(form.creatorFile && form.partnerFile);
-    if (step === 5) return Boolean(form.themeId);
+    if (step === 5) return themes.some((theme) => theme.id === form.themeId);
     return true;
-  }, [step, form]);
+  }, [step, form, themes]);
 
   function update(partial) {
     setForm((prev) => ({ ...prev, ...partial }));
@@ -727,24 +755,30 @@ export default function Create() {
                 <div>
                   <h3 style={{ marginBottom: 8 }}>🎨 Select Aesthetic Vibe</h3>
                   <p className="hint" style={{ marginBottom: 16 }}>Choose how your love sanctuary will look and feel to your partner.</p>
-                  <div className="theme-grid">
-                    {themes.map((theme) => (
-                      <button
-                        type="button"
-                        key={theme.id}
-                        className={`theme-card ${form.themeId === theme.id ? "selected" : ""}`}
-                        onClick={() => update({ themeId: theme.id })}
-                      >
-                        <div
-                          className="swatch"
-                          style={{
-                            background: `linear-gradient(135deg, ${theme.config.primary}, ${theme.config.background})`,
-                          }}
-                        />
-                        <strong style={{ fontSize: "0.95rem" }}>{theme.name}</strong>
-                      </button>
-                    ))}
-                  </div>
+                  {themesLoading ? (
+                    <p className="hint" role="status">Loading aesthetic vibes...</p>
+                  ) : themes.length ? (
+                    <div className="theme-grid">
+                      {themes.map((theme) => (
+                        <button
+                          type="button"
+                          key={theme.id}
+                          className={`theme-card ${form.themeId === theme.id ? "selected" : ""}`}
+                          onClick={() => update({ themeId: theme.id })}
+                        >
+                          <div
+                            className="swatch"
+                            style={{
+                              background: `linear-gradient(135deg, ${theme.config?.primary || "#ff4f81"}, ${theme.config?.background || "#1a0610"})`,
+                            }}
+                          />
+                          <strong style={{ fontSize: "0.95rem" }}>{theme.name}</strong>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="hint" role="status">No aesthetic vibes are available right now. Please try again later.</p>
+                  )}
                 </div>
               )}
 
