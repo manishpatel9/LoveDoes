@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import PhotoUploader from "../components/PhotoUploader.jsx";
@@ -112,6 +112,7 @@ export default function Create() {
   const navigate = useNavigate();
   const location = useLocation();
   const prefill = location.state || {};
+  const stepHeadingRef = useRef(null);
 
   const [step, setStep] = useState(0);
   const [themes, setThemes] = useState([]);
@@ -189,8 +190,7 @@ export default function Create() {
   }, []);
 
   useEffect(() => {
-    // When step changes (Continue/Back), perfectly realign the user at the top of the form on mobile
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    stepHeadingRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [step]);
 
   const selectedTheme = themes.find((t) => t.id === form.themeId);
@@ -406,7 +406,7 @@ export default function Create() {
             ))}
           </div>
 
-          <div className="wizard-progress-labels">
+          <div className="wizard-progress-labels" ref={stepHeadingRef}>
             <span style={{ fontSize: "0.82rem", color: "#ffd166", fontWeight: 600 }}>
               Step {step + 1} of 7: {labels[step]} Details
             </span>
