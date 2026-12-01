@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import PhotoUploader from "../components/PhotoUploader.jsx";
@@ -112,7 +112,6 @@ export default function Create() {
   const navigate = useNavigate();
   const location = useLocation();
   const prefill = location.state || {};
-  const activeStepTabRef = useRef(null);
 
   const [step, setStep] = useState(0);
   const [themes, setThemes] = useState([]);
@@ -192,16 +191,6 @@ export default function Create() {
   useEffect(() => {
     // When step changes (Continue/Back), perfectly realign the user at the top of the form on mobile
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
-
-  useEffect(() => {
-    if (window.matchMedia("(max-width: 720px)").matches) {
-      activeStepTabRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "center",
-      });
-    }
   }, [step]);
 
   const selectedTheme = themes.find((t) => t.id === form.themeId);
@@ -407,7 +396,6 @@ export default function Create() {
                 type="button"
                 className={`step-tab-btn ${step === idx ? "active" : ""} ${idx < step ? "done" : ""}`}
                 aria-current={step === idx ? "step" : undefined}
-                ref={step === idx ? activeStepTabRef : undefined}
                 disabled={idx > step && (idx !== step + 1 || !canNext)}
                 onClick={() => {
                   if (idx <= step || (idx === step + 1 && canNext)) setStep(idx);
