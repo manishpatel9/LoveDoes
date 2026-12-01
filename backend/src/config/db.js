@@ -23,6 +23,7 @@ export const pool = mysql.createPool({
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "mylove_db",
+  charset: "UTF8MB4_UNICODE_CI",
   ssl,
   waitForConnections: true,
   connectionLimit: 25,

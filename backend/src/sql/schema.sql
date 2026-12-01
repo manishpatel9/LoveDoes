@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS admins (
   password_hash VARCHAR(255) NOT NULL,
   status ENUM('active','blocked') DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   status ENUM('active','blocked') DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NULL
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS themes (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS themes (
   config TEXT NOT NULL,
   status ENUM('active','inactive') DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS music (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS music (
   tone VARCHAR(40) DEFAULT 'none',
   status ENUM('active','inactive') DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS love_pages (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS love_pages (
   title VARCHAR(255),
   occasion VARCHAR(120),
   special_date DATE NULL,
-  message TEXT,
+  message TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   audio_url TEXT,
   theme_id BIGINT UNSIGNED NULL,
   music_id BIGINT UNSIGNED NULL,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS love_pages (
   CONSTRAINT fk_love_pages_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
   CONSTRAINT fk_love_pages_theme FOREIGN KEY (theme_id) REFERENCES themes(id) ON DELETE SET NULL,
   CONSTRAINT fk_love_pages_music FOREIGN KEY (music_id) REFERENCES music(id) ON DELETE SET NULL
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS love_photos (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS love_photos (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX (love_page_id),
   CONSTRAINT fk_photos_page FOREIGN KEY (love_page_id) REFERENCES love_pages(id) ON DELETE CASCADE
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS memories (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS memories (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX (love_page_id),
   CONSTRAINT fk_memories_page FOREIGN KEY (love_page_id) REFERENCES love_pages(id) ON DELETE CASCADE
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS page_views (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS page_views (
   viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX (love_page_id),
   CONSTRAINT fk_views_page FOREIGN KEY (love_page_id) REFERENCES love_pages(id) ON DELETE CASCADE
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS contact_messages (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX (status),
   INDEX (created_at)
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS payment_verifications (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -129,13 +129,13 @@ CREATE TABLE IF NOT EXISTS payment_verifications (
   INDEX (love_page_id),
   INDEX (slug),
   CONSTRAINT fk_payment_page FOREIGN KEY (love_page_id) REFERENCES love_pages(id) ON DELETE CASCADE
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS payment_settings (
   setting_key VARCHAR(100) PRIMARY KEY,
   setting_value TEXT NOT NULL,
   updated_at TIMESTAMP NULL
-);
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 
 

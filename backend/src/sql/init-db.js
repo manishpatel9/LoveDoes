@@ -36,6 +36,7 @@ async function main() {
     password: process.env.DB_PASSWORD,
     multipleStatements: true,
     database: process.env.DB_NAME,
+    charset: "UTF8MB4_UNICODE_CI",
     ssl,
   });
 
