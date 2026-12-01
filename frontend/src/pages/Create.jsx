@@ -284,7 +284,7 @@ export default function Create() {
       data.append("specialDate", form.specialDate);
       data.append("message", form.message.trim());
       data.append("themeId", String(form.themeId));
-      data.append("musicId", String(form.musicId));
+      if (form.musicId != null) data.append("musicId", String(form.musicId));
       if (form.creatorFile) data.append("creatorPhoto", form.creatorFile);
       if (form.partnerFile) data.append("partnerPhoto", form.partnerFile);
       if (form.coupleFile) data.append("couplePhoto", form.coupleFile);

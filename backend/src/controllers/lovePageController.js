@@ -95,11 +95,24 @@ export async function createLovePage(req, res) {
   const specialDate = req.body.specialDate || null;
   const message = String(req.body.message || "").trim().slice(0, 1000);
   const themeId = Number(req.body.themeId);
-  const musicId = Number(req.body.musicId);
+  const rawMusicId = req.body.musicId;
+  const musicId = rawMusicId == null || rawMusicId === "" || rawMusicId === "null"
+    ? null
+    : Number(rawMusicId);
   const memories = parseMemories(req.body.memories);
 
   if (!creatorName || !partnerName) {
     res.status(400).json({ success: false, error: "Please enter both names." });
+    return;
+  }
+
+  if (!Number.isSafeInteger(themeId) || themeId <= 0) {
+    res.status(400).json({ success: false, error: "Please choose a theme." });
+    return;
+  }
+
+  if (musicId !== null && (!Number.isSafeInteger(musicId) || musicId <= 0)) {
+    res.status(400).json({ success: false, error: "Please choose a valid music track." });
     return;
   }
 
@@ -116,7 +129,9 @@ export async function createLovePage(req, res) {
     return;
   }
 
-  const musicRows = await query("SELECT id FROM music WHERE id = ? AND status = 'active'", [musicId]);
+  const musicRows = musicId === null
+    ? []
+    : await query("SELECT id FROM music WHERE id = ? AND status = 'active'", [musicId]);
   const resolvedMusicId = musicRows[0]?.id || null;
 
   const slug = makeSlug(creatorName, partnerName);
