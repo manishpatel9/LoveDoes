@@ -112,7 +112,7 @@ export default function Create() {
   const navigate = useNavigate();
   const location = useLocation();
   const prefill = location.state || {};
-  const stepHeadingRef = useRef(null);
+  const activeStepTabRef = useRef(null);
 
   const [step, setStep] = useState(0);
   const [themes, setThemes] = useState([]);
@@ -190,7 +190,18 @@ export default function Create() {
   }, []);
 
   useEffect(() => {
-    stepHeadingRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // When step changes (Continue/Back), perfectly realign the user at the top of the form on mobile
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 720px)").matches) {
+      activeStepTabRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
   }, [step]);
 
   const selectedTheme = themes.find((t) => t.id === form.themeId);
@@ -396,6 +407,7 @@ export default function Create() {
                 type="button"
                 className={`step-tab-btn ${step === idx ? "active" : ""} ${idx < step ? "done" : ""}`}
                 aria-current={step === idx ? "step" : undefined}
+                ref={step === idx ? activeStepTabRef : undefined}
                 disabled={idx > step && (idx !== step + 1 || !canNext)}
                 onClick={() => {
                   if (idx <= step || (idx === step + 1 && canNext)) setStep(idx);
@@ -406,7 +418,7 @@ export default function Create() {
             ))}
           </div>
 
-          <div className="wizard-progress-labels" ref={stepHeadingRef}>
+          <div className="wizard-progress-labels">
             <span style={{ fontSize: "0.82rem", color: "#ffd166", fontWeight: 600 }}>
               Step {step + 1} of 7: {labels[step]} Details
             </span>
