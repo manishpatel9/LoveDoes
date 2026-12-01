@@ -96,9 +96,11 @@ export async function createLovePage(req, res) {
   const message = String(req.body.message || "").trim().slice(0, 1000);
   const themeId = Number(req.body.themeId);
   const rawMusicId = req.body.musicId;
-  const musicId = rawMusicId == null || rawMusicId === "" || rawMusicId === "null"
-    ? null
-    : Number(rawMusicId);
+  const parsedMusicId = Number(rawMusicId);
+  const musicId =
+    rawMusicId == null || rawMusicId === "" || !Number.isSafeInteger(parsedMusicId) || parsedMusicId <= 0
+      ? null
+      : parsedMusicId;
   const memories = parseMemories(req.body.memories);
 
   if (!creatorName || !partnerName) {
@@ -108,11 +110,6 @@ export async function createLovePage(req, res) {
 
   if (!Number.isSafeInteger(themeId) || themeId <= 0) {
     res.status(400).json({ success: false, error: "Please choose a theme." });
-    return;
-  }
-
-  if (musicId !== null && (!Number.isSafeInteger(musicId) || musicId <= 0)) {
-    res.status(400).json({ success: false, error: "Please choose a valid music track." });
     return;
   }
 
