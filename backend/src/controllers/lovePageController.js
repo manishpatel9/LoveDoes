@@ -1,6 +1,7 @@
 import { query } from "../config/db.js";
 import { hashIp, makeSlug } from "../utils/slug.js";
 import { defaultThemes } from "../defaultThemes.js";
+import { fileUrl } from "../middleware/upload.js";
 
 const apiCache = new Map();
 
@@ -22,18 +23,6 @@ async function getOrSetCache(key, ttlMs, fetcher) {
   const data = await fetcher();
   apiCache.set(key, { data, timestamp: Date.now() });
   return data;
-}
-
-function publicUrl(file) {
-  if (!file) return null;
-  // If it's a multer-storage-cloudinary file, it provides a direct URL in 'path'
-  if (typeof file === "object" && file.path && file.path.startsWith("http")) {
-    return file.path;
-  }
-  const name = typeof file === "object" ? file.filename : file;
-  if (!name) return null;
-  if (name.startsWith("http")) return name;
-  return `/uploads/${name}`;
 }
 
 function parseMemories(raw) {
@@ -149,7 +138,7 @@ export async function createLovePage(req, res) {
       occasion,
       specialDate || null,
       message,
-      audioFile ? publicUrl(audioFile) : null,
+      audioFile ? fileUrl(audioFile) : null,
       themeId,
       resolvedMusicId,
       expires,
@@ -160,12 +149,12 @@ export async function createLovePage(req, res) {
 
   await query(
     "INSERT INTO love_photos (love_page_id, type, file_url, sort_order) VALUES (?, 'creator', ?, 0), (?, 'partner', ?, 1)",
-    [pageId, publicUrl(creatorPhoto), pageId, publicUrl(partnerPhoto)]
+    [pageId, fileUrl(creatorPhoto), pageId, fileUrl(partnerPhoto)]
   );
   if (couplePhoto) {
     await query(
       "INSERT INTO love_photos (love_page_id, type, file_url, sort_order) VALUES (?, 'couple', ?, 2)",
-      [pageId, publicUrl(couplePhoto)]
+      [pageId, fileUrl(couplePhoto)]
     );
   }
 
@@ -181,7 +170,7 @@ export async function createLovePage(req, res) {
         pageId,
         String(memory.title || "Memory").slice(0, 150),
         String(memory.description || "").slice(0, 500),
-        photo ? publicUrl(photo) : null,
+        photo ? fileUrl(photo) : null,
         memory.date || null,
         i,
       ]

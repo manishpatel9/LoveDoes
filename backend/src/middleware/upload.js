@@ -32,7 +32,13 @@ fs.mkdirSync(uploadRoot, { recursive: true });
 
 // Configure Cloudinary explicitly from env vars (CLOUDINARY_URL auto-config may
 // not work if dotenv hasn't run yet when this module is first imported).
-const useCloud = Boolean(process.env.CLOUDINARY_URL || process.env.CLOUDINARY_CLOUD_NAME);
+const isProduction = process.env.NODE_ENV === "production" || process.env.RENDER === "true";
+const useCloud = Boolean(
+  process.env.CLOUDINARY_URL ||
+    (process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY &&
+      process.env.CLOUDINARY_API_SECRET)
+);
 if (useCloud) {
   // If CLOUDINARY_URL is set the SDK auto-configures, but we also support
   // individual env vars as a fallback.
@@ -44,8 +50,21 @@ if (useCloud) {
     });
   }
   console.log("☁️  Cloudinary storage ACTIVE — uploads will persist in the cloud.");
+} else if (isProduction) {
+  console.error("Persistent file storage is not configured. Production uploads will be rejected.");
 } else {
   console.log("💾  Using local disk storage for uploads (files lost on Render restart!).");
+}
+
+export function requirePersistentStorage(_req, res, next) {
+  if (isProduction && !useCloud) {
+    res.status(503).json({
+      success: false,
+      error: "Persistent file storage is not configured. Set Cloudinary credentials on the backend before uploading.",
+    });
+    return;
+  }
+  next();
 }
 
 /**
@@ -56,6 +75,9 @@ export function fileUrl(file) {
   if (!file) return null;
   // Cloudinary: multer-storage-cloudinary puts the full URL in file.path
   if (file.path && file.path.startsWith("http")) return file.path;
+  if (useCloud) {
+    throw new Error("Cloudinary did not return a public URL for the uploaded file.");
+  }
   // Disk storage fallback
   return `/uploads/${file.filename}`;
 }

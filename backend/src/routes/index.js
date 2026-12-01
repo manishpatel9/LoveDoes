@@ -1,6 +1,11 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { createUpload, handleAudioUpload, handleImageUpload } from "../middleware/upload.js";
+import {
+  createUpload,
+  handleAudioUpload,
+  handleImageUpload,
+  requirePersistentStorage,
+} from "../middleware/upload.js";
 import { requireAdmin } from "../middleware/auth.js";
 import {
   createLovePage,
@@ -71,7 +76,7 @@ const createLimit = rateLimit({
 router.get("/health", (_req, res) => res.json({ ok: true }));
 router.get("/themes", wrap(listThemes));
 router.get("/music", wrap(listMusic));
-router.post("/love-pages", createLimit, handleUpload, wrap(createLovePage));
+router.post("/love-pages", createLimit, requirePersistentStorage, handleUpload, wrap(createLovePage));
 router.get("/public/love/:slug", wrap(getPublicPage));
 router.post("/public/love/:slug/view", wrap(recordView));
 router.post("/contact", wrap(submitContactMessage));
@@ -100,7 +105,7 @@ router.get("/admin/payments", requireAdmin, wrap(adminListPayments));
 router.patch("/admin/payments/:id/status", requireAdmin, wrap(adminUpdatePaymentStatus));
 router.delete("/admin/payments/:id", requireAdmin, wrap(adminDeletePayment));
 router.get("/admin/payment-settings", requireAdmin, wrap(getPaymentSettings));
-router.put("/admin/payment-settings", requireAdmin, handleImageUpload, wrap(updatePaymentSettings));
+router.put("/admin/payment-settings", requireAdmin, requirePersistentStorage, handleImageUpload, wrap(updatePaymentSettings));
 
 // ADMIN USERS MANAGEMENT
 router.get("/admin/users", requireAdmin, wrap(adminListUsers));
@@ -108,11 +113,11 @@ router.patch("/admin/users/:id/status", requireAdmin, wrap(adminToggleUserStatus
 
 // ADMIN MUSIC & THEMES LIBRARIES
 router.get("/admin/music", requireAdmin, wrap(adminGetMusic));
-router.post("/admin/music", requireAdmin, handleAudioUpload, wrap(adminAddMusic));
+router.post("/admin/music", requireAdmin, requirePersistentStorage, handleAudioUpload, wrap(adminAddMusic));
 router.delete("/admin/music/:id", requireAdmin, wrap(adminDeleteMusic));
 router.get("/admin/themes", requireAdmin, wrap(adminGetThemes));
-router.post("/admin/themes", requireAdmin, handleImageUpload, wrap(adminAddTheme));
-router.put("/admin/themes/:id", requireAdmin, handleImageUpload, wrap(adminUpdateTheme));
+router.post("/admin/themes", requireAdmin, requirePersistentStorage, handleImageUpload, wrap(adminAddTheme));
+router.put("/admin/themes/:id", requireAdmin, requirePersistentStorage, handleImageUpload, wrap(adminUpdateTheme));
 router.delete("/admin/themes/:id", requireAdmin, wrap(adminDeleteTheme));
 router.patch("/admin/themes/:id/status", requireAdmin, wrap(adminToggleThemeStatus));
 
