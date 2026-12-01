@@ -1,5 +1,6 @@
 import { query } from "../config/db.js";
 import { hashIp, makeSlug } from "../utils/slug.js";
+import { defaultThemes } from "../defaultThemes.js";
 
 const apiCache = new Map();
 
@@ -53,9 +54,22 @@ function deviceFromUa(ua = "") {
 
 export async function listThemes(_req, res) {
   const themes = await getOrSetCache("public_themes", 60000, async () => {
-    const rows = await query(
+    let rows = await query(
       "SELECT id, name, slug, config FROM themes WHERE status = 'active' ORDER BY id"
     );
+    if (!rows.length) {
+      for (const theme of defaultThemes) {
+        await query(
+          `INSERT INTO themes (name, slug, config, status)
+           VALUES (?, ?, ?, 'active')
+           ON DUPLICATE KEY UPDATE status = 'active'`,
+          [theme.name, theme.slug, JSON.stringify(theme.config)]
+        );
+      }
+      rows = await query(
+        "SELECT id, name, slug, config FROM themes WHERE status = 'active' ORDER BY id"
+      );
+    }
     return rows.map((row) => ({
       ...row,
       config: typeof row.config === "string" ? JSON.parse(row.config) : row.config,

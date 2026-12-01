@@ -753,7 +753,7 @@ export default function Create() {
 
               {step === 5 && (
                 <div>
-                  <h3 style={{ marginBottom: 8 }}>🎨 Select Aesthetic Vibe</h3>
+                  <h3 style={{ marginBottom: 8, color: "#ffe3ec" }}>🎨 Select Aesthetic Vibe</h3>
                   <p className="hint" style={{ marginBottom: 16 }}>Choose how your love sanctuary will look and feel to your partner.</p>
                   {themesLoading ? (
                     <p className="hint" role="status">Loading aesthetic vibes...</p>

@@ -401,6 +401,7 @@ export async function adminAddTheme(req, res) {
       status: "active",
     };
 
+    clearApiCache("public_themes");
     res.json({ success: true, theme: newTheme, message: "Theme & background image created successfully." });
   } catch (err) {
     if (err.message?.includes("Duplicate")) {
@@ -454,12 +455,14 @@ export async function adminUpdateTheme(req, res) {
   );
 
   const updatedRows = await query("SELECT * FROM themes WHERE id = ?", [id]);
+  clearApiCache("public_themes");
   res.json({ success: true, theme: updatedRows[0], message: "Background image & theme updated successfully." });
 }
 
 export async function adminDeleteTheme(req, res) {
   const id = req.params.id;
   await query("DELETE FROM themes WHERE id = ?", [id]);
+  clearApiCache("public_themes");
   res.json({ success: true, message: "Theme deleted successfully." });
 }
 
@@ -471,6 +474,7 @@ export async function adminToggleThemeStatus(req, res) {
     return;
   }
   await query("UPDATE themes SET status = ? WHERE id = ?", [status, id]);
+  clearApiCache("public_themes");
   res.json({ success: true, message: `Theme status changed to ${status}.` });
 }
 
