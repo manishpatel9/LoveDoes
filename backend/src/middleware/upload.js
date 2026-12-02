@@ -39,6 +39,9 @@ const useCloud = Boolean(
       process.env.CLOUDINARY_API_KEY &&
       process.env.CLOUDINARY_API_SECRET)
 );
+const usePersistentDisk =
+  process.env.PERSISTENT_UPLOADS === "true" &&
+  path.isAbsolute(process.env.UPLOAD_DIR || "");
 if (useCloud) {
   // If CLOUDINARY_URL is set the SDK auto-configures, but we also support
   // individual env vars as a fallback.
@@ -50,6 +53,8 @@ if (useCloud) {
     });
   }
   console.log("☁️  Cloudinary storage ACTIVE — uploads will persist in the cloud.");
+} else if (usePersistentDisk) {
+  console.log(`💾 Persistent disk storage ACTIVE — uploads will be saved to ${uploadRoot}.`);
 } else if (isProduction) {
   console.error("Persistent file storage is not configured. Production uploads will be rejected.");
 } else {
@@ -57,10 +62,10 @@ if (useCloud) {
 }
 
 export function requirePersistentStorage(_req, res, next) {
-  if (isProduction && !useCloud) {
+  if (isProduction && !useCloud && !usePersistentDisk) {
     res.status(503).json({
       success: false,
-      error: "Persistent file storage is not configured. Set Cloudinary credentials on the backend before uploading.",
+      error: "Persistent file storage is not configured. Configure Cloudinary or attach a Render disk and set PERSISTENT_UPLOADS=true with an absolute UPLOAD_DIR.",
     });
     return;
   }
