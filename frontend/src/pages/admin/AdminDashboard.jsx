@@ -39,6 +39,12 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const [adminUser, setAdminUser] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  function selectAdminTab(tab) {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+  }
 
   // Stats & Data state
   const [stats, setStats] = useState(null);
@@ -742,6 +748,17 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        <button
+          type="button"
+          className="admin-mobile-menu-toggle"
+          aria-controls="admin-sidebar"
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
+          <span>{mobileMenuOpen ? "Close" : "Menu"}</span>
+        </button>
+
         <div className="admin-top-actions">
           <div className="admin-clock-badge">
             <span>📅</span>
@@ -764,7 +781,7 @@ export default function AdminDashboard() {
       {/* MAIN CONTAINER */}
       <div className="admin-container">
         {/* SIDEBAR NAVIGATION */}
-        <aside className="admin-sidebar">
+        <aside id="admin-sidebar" className={`admin-sidebar${mobileMenuOpen ? " is-open" : ""}`}>
           <div>
             <div className="admin-nav-group">
               <h4 className="admin-nav-group-title">MAIN DASHBOARD</h4>
@@ -772,7 +789,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "overview" ? "active" : ""}`}
-                  onClick={() => setActiveTab("overview")}
+                  onClick={() => selectAdminTab("overview")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">📊</span>
@@ -788,7 +805,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "pages" ? "active" : ""}`}
-                  onClick={() => setActiveTab("pages")}
+                  onClick={() => selectAdminTab("pages")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">💌</span>
@@ -800,7 +817,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "music" ? "active" : ""}`}
-                  onClick={() => setActiveTab("music")}
+                  onClick={() => selectAdminTab("music")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">🎵</span>
@@ -812,7 +829,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "themes" ? "active" : ""}`}
-                  onClick={() => setActiveTab("themes")}
+                  onClick={() => selectAdminTab("themes")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">🎨</span>
@@ -829,7 +846,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "payments" ? "active" : ""}`}
-                  onClick={() => setActiveTab("payments")}
+                  onClick={() => selectAdminTab("payments")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">💰</span>
@@ -847,7 +864,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "logs" ? "active" : ""}`}
-                  onClick={() => setActiveTab("logs")}
+                  onClick={() => selectAdminTab("logs")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">👁️</span>
@@ -864,7 +881,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "users" ? "active" : ""}`}
-                  onClick={() => setActiveTab("users")}
+                  onClick={() => selectAdminTab("users")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">👥</span>
@@ -876,7 +893,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "messages" ? "active" : ""}`}
-                  onClick={() => setActiveTab("messages")}
+                  onClick={() => selectAdminTab("messages")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">📬</span>
@@ -894,7 +911,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   className={`nav-item ${activeTab === "settings" ? "active" : ""}`}
-                  onClick={() => setActiveTab("settings")}
+                  onClick={() => selectAdminTab("settings")}
                 >
                   <div className="nav-item-content">
                     <span className="nav-icon">⚙️</span>
